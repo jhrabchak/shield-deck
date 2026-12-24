@@ -637,6 +637,16 @@ body.theme-wow .fader-rail {
   background: linear-gradient(90deg, rgba(4, 10, 26, 0.96) 0%, rgba(12, 26, 56, 0.92) 45%, rgba(4, 10, 26, 0.96) 100%);
   box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.95), 0 0 10px rgba(56, 189, 248, 0.28);
 }
+body.theme-wow .fader-rail::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 11px;
+  pointer-events: none;
+  z-index: 1;
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.04) 28%, transparent 55%, rgba(0, 0, 0, 0.25) 100%);
+}
 body.theme-wow .fader-fill {
   left: 3px;
   right: 3px;
@@ -644,9 +654,7 @@ body.theme-wow .fader-fill {
   bottom: 3px;
   border-radius: 10px;
   opacity: 0.96;
-  background:
-    linear-gradient(90deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0.05) 32%, rgba(0, 0, 0, 0.22) 100%),
-    linear-gradient(0deg, #1d4ed8 0%, #0284c7 48%, #38bdf8 86%, #e0f7ff 100%);
+  background: linear-gradient(0deg, #1d4ed8 0%, #0284c7 48%, #38bdf8 86%, #e0f7ff 100%);
   box-shadow: 0 0 14px rgba(56, 189, 248, 0.75);
 }
 body.theme-wow .channel-strip.is-muted .fader-fill {
@@ -739,12 +747,26 @@ body.theme-overwatch .ch-pct {
   font-style: italic;
   color: #f99e1a;
 }
-/* Segmented Overwatch Health / Shield Energy Bar */
+/* Segmented Overwatch Health / Shield Energy Bar (fixed-height segments via unscaled ::after mask) */
 body.theme-overwatch .fader-rail {
   width: 24px;
   border-radius: 3px;
   border: 1.5px solid rgba(255, 255, 255, 0.32);
   background: rgba(8, 12, 20, 0.92);
+}
+body.theme-overwatch .fader-rail::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0px,
+    transparent 12px,
+    rgba(8, 12, 20, 0.96) 12px,
+    rgba(8, 12, 20, 0.96) 15px
+  );
 }
 body.theme-overwatch .fader-fill {
   left: 2px;
@@ -753,9 +775,7 @@ body.theme-overwatch .fader-fill {
   bottom: 2px;
   border-radius: 1px;
   opacity: 0.96;
-  background:
-    repeating-linear-gradient(0deg, transparent 0px, transparent 10px, rgba(8, 12, 20, 0.95) 10px, rgba(8, 12, 20, 0.95) 13px),
-    linear-gradient(0deg, #38d9ff 0%, #38d9ff 42%, #ffffff 42%, #ffffff 74%, #f99e1a 74%, #f99e1a 100%);
+  background: linear-gradient(0deg, #38d9ff 0%, #38d9ff 42%, #ffffff 42%, #ffffff 74%, #f99e1a 74%, #f99e1a 100%);
 }
 /* Sleek White & Amber Slanted Tactical Handle */
 body.theme-overwatch .fader-knob {
@@ -833,13 +853,27 @@ body.theme-warhammer .ch-pct {
   color: #4ade80;
   text-shadow: 0 0 10px rgba(74, 222, 128, 0.6);
 }
-/* Ribbed Imperial Plasma Containment Coil */
+/* Ribbed Imperial Plasma Containment Coil (fixed-height ribs via unscaled ::after mask) */
 body.theme-warhammer .fader-rail {
   width: 26px;
   border-radius: 3px;
   border: 2px solid #b88b4a;
   background: linear-gradient(90deg, #0b0908 0%, #1d1714 50%, #0b0908 100%);
   box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.95);
+}
+body.theme-warhammer .fader-rail::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0px,
+    transparent 9px,
+    rgba(12, 9, 8, 0.88) 9px,
+    rgba(12, 9, 8, 0.88) 12px
+  );
 }
 body.theme-warhammer .fader-fill {
   left: 2px;
@@ -848,9 +882,7 @@ body.theme-warhammer .fader-fill {
   bottom: 2px;
   border-radius: 1px;
   opacity: 0.96;
-  background:
-    repeating-linear-gradient(0deg, rgba(10, 8, 8, 0.75) 0px, rgba(10, 8, 8, 0.75) 3px, transparent 3px, transparent 10px),
-    linear-gradient(0deg, #22c55e 0%, #4ade80 48%, #f59e0b 76%, #ef4444 100%);
+  background: linear-gradient(0deg, #22c55e 0%, #4ade80 48%, #f59e0b 76%, #ef4444 100%);
   box-shadow: 0 0 12px rgba(74, 222, 128, 0.55);
 }
 /* Heavy Riveted Brass & Hazard Industrial Lever */
@@ -1424,6 +1456,7 @@ body.theme-warhammer .mute-btn {
   position: absolute;
   left: 50%;
   top: 0;
+  z-index: 3;
   width: 54px;
   height: 30px;
   margin-left: -27px;
