@@ -563,176 +563,322 @@ body.theme-cyberpunk .clock-sec {
 
 /* ==================== GAME-THEME BESPOKE CLOCKS, SLIDERS & PANELS ==================== */
 
-/* --- WORLD OF WARCRAFT (Azeroth Runic Gold & Arcane) --- */
+/* --- WORLD OF WARCRAFT (Elvish Script Clock + Glowing Mana Bar Vials + Action Bar Slots) --- */
 body.theme-wow .std-clock {
-  border: 2px solid rgba(240, 180, 41, 0.72);
-  border-radius: 6px;
-  background: linear-gradient(180deg, rgba(16, 24, 48, 0.90), rgba(8, 12, 26, 0.94));
-  box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.28), 0 4px 16px rgba(0, 0, 0, 0.6);
+  position: relative;
+  border: 2px solid #d4a64a;
+  border-radius: 14px 4px 14px 4px;
+  padding: 6px 18px;
+  background: linear-gradient(180deg, rgba(14, 24, 54, 0.92), rgba(7, 11, 26, 0.96));
+  box-shadow: inset 0 0 14px rgba(56, 189, 248, 0.25), 0 0 18px rgba(212, 166, 74, 0.28);
+}
+body.theme-wow .std-clock::before {
+  content: "✦";
+  color: #38bdf8;
+  font-size: 14px;
+  margin-right: 8px;
+  text-shadow: 0 0 10px #38bdf8;
+}
+body.theme-wow .std-clock::after {
+  content: "✦";
+  color: #f0b429;
+  font-size: 13px;
+  margin-left: 8px;
+  text-shadow: 0 0 10px #f0b429;
 }
 body.theme-wow #clockTime {
-  font-family: "Georgia", "Palatino Linotype", serif;
-  color: #fde68a;
-  letter-spacing: 2px;
-  text-shadow: 0 0 12px rgba(240, 180, 41, 0.65);
+  font-family: "Cinzel Decorative", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-size: 26px;
+  font-weight: 900;
+  color: #fef08a;
+  letter-spacing: 2.5px;
+  text-shadow: 0 0 14px rgba(240, 180, 41, 0.8), 0 2px 3px rgba(0, 0, 0, 0.9);
 }
 body.theme-wow .clock-sec {
-  font-family: "Georgia", serif;
+  font-family: "Cinzel Decorative", Georgia, serif;
+  font-size: 15px;
   color: #38bdf8;
+  text-shadow: 0 0 10px rgba(56, 189, 248, 0.85);
+}
+body.theme-wow .clock-date {
+  font-family: "Cinzel Decorative", Georgia, serif;
+  font-size: 10px;
+  letter-spacing: 1.8px;
+  color: #e2c275;
 }
 body.theme-wow .channel-strip,
 body.theme-wow .panel-card {
-  border: 1.5px solid rgba(240, 180, 41, 0.52);
-  border-radius: 10px;
-  box-shadow: inset 0 0 0 1px rgba(240, 180, 41, 0.14);
+  border: 2px solid rgba(212, 166, 74, 0.62);
+  border-radius: 14px 4px 14px 4px;
+  background: linear-gradient(180deg, rgba(13, 21, 44, 0.82), rgba(7, 11, 24, 0.88));
+  box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.18), 0 6px 20px rgba(0, 0, 0, 0.55);
 }
 body.theme-wow .ch-name {
-  font-family: "Georgia", "Palatino Linotype", serif;
-  color: #fde68a;
-  letter-spacing: 1.6px;
+  font-family: "Cinzel Decorative", Georgia, serif;
+  font-size: 11.5px;
+  color: #fef08a;
+  letter-spacing: 1.4px;
+  text-shadow: 0 0 8px rgba(240, 180, 41, 0.45);
 }
+body.theme-wow .ch-pct {
+  font-family: "Cinzel Decorative", Georgia, serif;
+  color: #60d5ff;
+  text-shadow: 0 0 12px rgba(56, 189, 248, 0.8);
+}
+body.theme-wow .fader-ticks i.major {
+  background: #f0b429;
+  opacity: 0.8;
+}
+/* Glowing WoW Mana Bar Vial */
 body.theme-wow .fader-rail {
-  border: 1px solid rgba(240, 180, 41, 0.42);
-  border-radius: 4px;
+  width: 28px;
+  border-radius: 14px;
+  border: 2px solid #d4a64a;
+  background: linear-gradient(90deg, rgba(4, 10, 26, 0.96) 0%, rgba(12, 26, 56, 0.92) 45%, rgba(4, 10, 26, 0.96) 100%);
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.95), 0 0 10px rgba(56, 189, 248, 0.28);
 }
 body.theme-wow .fader-fill {
-  background: linear-gradient(0deg, #0284c7 0%, #38bdf8 55%, #f0b429 100%);
-  border-radius: 3px;
+  left: 3px;
+  right: 3px;
+  top: 3px;
+  bottom: 3px;
+  border-radius: 10px;
+  opacity: 0.96;
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0.05) 32%, rgba(0, 0, 0, 0.22) 100%),
+    linear-gradient(0deg, #1d4ed8 0%, #0284c7 48%, #38bdf8 86%, #e0f7ff 100%);
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.75);
 }
+body.theme-wow .channel-strip.is-muted .fader-fill {
+  background: linear-gradient(0deg, #450a0a 0%, #991b1b 70%, #ef4444 100%);
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.5);
+}
+/* Sculpted Golden Azeroth Rune Crystal Clasp */
 body.theme-wow .fader-knob {
-  border-radius: 12px 12px 5px 5px;
-  border: 1.5px solid #f0b429;
-  background: linear-gradient(180deg, #f3d078 0%, #785a28 48%, #281e0e 100%);
+  width: 48px;
+  height: 28px;
+  margin-left: -24px;
+  margin-top: -14px;
+  border-radius: 14px;
+  border: 2px solid #fde047;
+  background: linear-gradient(180deg, #f7dc88 0%, #a17424 50%, #422b09 100%);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.8), 0 0 10px rgba(240, 180, 41, 0.5);
 }
 body.theme-wow .fader-knob::after {
-  width: 28px;
-  height: 4px;
-  background: #38bdf8;
-  box-shadow: 0 0 6px #38bdf8;
+  width: 16px;
+  height: 10px;
+  border-radius: 999px;
+  background: radial-gradient(circle, #e0f7ff 15%, #38bdf8 65%, #1d4ed8 100%);
+  border: 1px solid #fef08a;
+  box-shadow: 0 0 10px #38bdf8;
 }
 body.theme-wow .deck-key,
 body.theme-wow .mute-btn {
-  border-color: rgba(240, 180, 41, 0.36);
-  border-radius: 8px;
+  border: 1.5px solid rgba(212, 166, 74, 0.55);
+  border-radius: 6px;
+  background: linear-gradient(180deg, rgba(22, 30, 56, 0.82), rgba(9, 13, 28, 0.92));
+  box-shadow: inset 0 1px 0 rgba(254, 240, 138, 0.22);
+}
+body.theme-wow .deck-key-lbl,
+body.theme-wow .mute-btn {
+  font-family: "Cinzel Decorative", Georgia, serif;
+  letter-spacing: 0.9px;
 }
 
-/* --- OVERWATCH (Sleek White/Carbon Tactical HUD & Amber) --- */
+/* --- OVERWATCH (Slanted Hero HUD Clock + Segmented Shield/Armor Bars + Tactical Tiles) --- */
 body.theme-overwatch .std-clock {
-  border: 1px solid rgba(255, 255, 255, 0.26);
-  border-left: 4px solid #f99e1a;
-  border-radius: 4px;
-  background: linear-gradient(135deg, rgba(24, 34, 52, 0.90), rgba(12, 17, 28, 0.92));
+  border: none;
+  border-left: 6px solid #f99e1a;
+  border-right: 3px solid #38d9ff;
+  border-radius: 2px;
+  padding: 6px 18px;
+  transform: skewX(-10deg);
+  background: linear-gradient(110deg, rgba(245, 250, 255, 0.14) 0%, rgba(16, 24, 38, 0.92) 35%, rgba(10, 15, 25, 0.95) 100%);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
 }
 body.theme-overwatch #clockTime {
-  font-family: "Segoe UI", "Roboto", sans-serif;
+  font-family: "Rajdhani", "Segoe UI", sans-serif;
+  font-size: 32px;
+  font-weight: 700;
   font-style: italic;
-  font-weight: 900;
   color: #ffffff;
-  letter-spacing: 1px;
-  text-shadow: 0 0 10px rgba(249, 158, 26, 0.55);
+  letter-spacing: 1.5px;
+  text-shadow: 0 0 12px rgba(249, 158, 26, 0.65);
 }
 body.theme-overwatch .clock-sec {
-  font-style: italic;
-  font-weight: 800;
-  color: #38d9ff;
-}
-body.theme-overwatch .clock-date {
+  font-family: "Rajdhani", "Segoe UI", sans-serif;
+  font-size: 19px;
   font-style: italic;
   color: #f99e1a;
 }
+body.theme-overwatch .clock-date {
+  font-family: "Rajdhani", "Segoe UI", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  color: #38d9ff;
+}
 body.theme-overwatch .channel-strip,
 body.theme-overwatch .panel-card {
-  border-radius: 5px;
-  border-top: 2px solid #f99e1a;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  border-top: 3px solid #f99e1a;
+  background: linear-gradient(180deg, rgba(22, 32, 48, 0.80), rgba(11, 16, 26, 0.88));
 }
 body.theme-overwatch .ch-name {
+  font-family: "Rajdhani", "Segoe UI", sans-serif;
+  font-size: 15px;
   font-style: italic;
-  font-weight: 900;
-  letter-spacing: 1.2px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  color: #ffffff;
 }
+body.theme-overwatch .ch-pct {
+  font-family: "Rajdhani", "Segoe UI", sans-serif;
+  font-size: 20px;
+  font-style: italic;
+  color: #f99e1a;
+}
+/* Segmented Overwatch Health / Shield Energy Bar */
 body.theme-overwatch .fader-rail {
-  width: 14px;
-  border-radius: 2px;
-  border: 1px solid rgba(56, 217, 255, 0.35);
+  width: 24px;
+  border-radius: 3px;
+  border: 1.5px solid rgba(255, 255, 255, 0.32);
+  background: rgba(8, 12, 20, 0.92);
 }
 body.theme-overwatch .fader-fill {
+  left: 2px;
+  right: 2px;
+  top: 2px;
+  bottom: 2px;
   border-radius: 1px;
-  background: linear-gradient(0deg, #38d9ff 0%, #f99e1a 82%, #ffffff 100%);
+  opacity: 0.96;
+  background:
+    repeating-linear-gradient(0deg, transparent 0px, transparent 10px, rgba(8, 12, 20, 0.95) 10px, rgba(8, 12, 20, 0.95) 13px),
+    linear-gradient(0deg, #38d9ff 0%, #38d9ff 42%, #ffffff 42%, #ffffff 74%, #f99e1a 74%, #f99e1a 100%);
 }
+/* Sleek White & Amber Slanted Tactical Handle */
 body.theme-overwatch .fader-knob {
-  height: 26px;
-  margin-top: -13px;
-  border-radius: 3px;
-  border: 1.5px solid #ffffff;
-  background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 46%, #475569 100%);
+  width: 52px;
+  height: 24px;
+  margin-left: -26px;
+  margin-top: -12px;
+  border-radius: 2px;
+  border: 2px solid #ffffff;
+  background: linear-gradient(180deg, #ffffff 0%, #dbe4f0 48%, #64748b 100%);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.7), 0 0 8px rgba(56, 217, 255, 0.4);
 }
 body.theme-overwatch .fader-knob::after {
   width: 38px;
-  height: 4px;
+  height: 5px;
   border-radius: 1px;
   background: #f99e1a;
 }
 body.theme-overwatch .deck-key,
 body.theme-overwatch .mute-btn {
-  border-radius: 4px;
+  border-radius: 3px;
+  border-left: 3px solid #38d9ff;
+  font-family: "Rajdhani", "Segoe UI", sans-serif;
   font-style: italic;
+  font-size: 13px;
 }
 
-/* --- WARHAMMER 40K (Imperial Grimdark Cogitator & Auspex) --- */
+/* --- WARHAMMER 40K (Auspex CRT Cogitator Clock + Ribbed Plasma Coils + Brass Levers) --- */
 body.theme-warhammer .std-clock {
-  border: 2px solid rgba(217, 164, 65, 0.65);
-  border-radius: 3px;
-  background: linear-gradient(180deg, rgba(22, 16, 14, 0.94), rgba(10, 8, 8, 0.96));
-  box-shadow: inset 0 0 10px rgba(74, 222, 128, 0.16);
+  border: 2px solid #b88b4a;
+  border-radius: 2px;
+  padding: 6px 16px;
+  background:
+    repeating-linear-gradient(0deg, rgba(74, 222, 128, 0.05) 0px, rgba(74, 222, 128, 0.05) 2px, transparent 2px, transparent 4px),
+    linear-gradient(180deg, rgba(10, 20, 12, 0.96), rgba(6, 12, 7, 0.98));
+  box-shadow: inset 0 0 14px rgba(74, 222, 128, 0.22), 0 0 0 2px rgba(224, 49, 49, 0.35);
+}
+body.theme-warhammer .std-clock::before {
+  content: "❖";
+  color: #e03131;
+  font-size: 14px;
+  margin-right: 8px;
+  text-shadow: 0 0 8px #e03131;
 }
 body.theme-warhammer #clockTime {
-  font-family: "Consolas", "Courier New", monospace;
+  font-family: "Share Tech Mono", "Consolas", monospace;
+  font-size: 29px;
   color: #4ade80;
-  letter-spacing: 2.5px;
-  text-shadow: 0 0 10px rgba(74, 222, 128, 0.6);
+  letter-spacing: 3px;
+  text-shadow: 0 0 12px rgba(74, 222, 128, 0.75);
 }
 body.theme-warhammer .clock-sec {
-  font-family: "Consolas", "Courier New", monospace;
+  font-family: "Share Tech Mono", "Consolas", monospace;
   color: #e03131;
+  text-shadow: 0 0 8px rgba(224, 49, 49, 0.8);
 }
 body.theme-warhammer .clock-date {
-  font-family: "Consolas", "Courier New", monospace;
+  font-family: "Share Tech Mono", "Consolas", monospace;
   color: #d9a441;
+  letter-spacing: 1.6px;
 }
 body.theme-warhammer .channel-strip,
 body.theme-warhammer .panel-card {
-  border-radius: 3px;
-  border: 1.5px solid rgba(217, 164, 65, 0.48);
-  box-shadow: inset 0 0 0 1px rgba(224, 49, 49, 0.18);
+  border-radius: 2px;
+  border: 2px solid rgba(184, 139, 74, 0.62);
+  background: linear-gradient(180deg, rgba(22, 16, 14, 0.88), rgba(10, 8, 8, 0.93));
+  box-shadow: inset 0 0 0 1px rgba(224, 49, 49, 0.24), 0 6px 18px rgba(0, 0, 0, 0.7);
 }
 body.theme-warhammer .ch-name,
 body.theme-warhammer .ch-pct {
-  font-family: "Consolas", "Courier New", monospace;
+  font-family: "Share Tech Mono", "Consolas", monospace;
+  letter-spacing: 1.8px;
 }
+body.theme-warhammer .ch-pct {
+  color: #4ade80;
+  text-shadow: 0 0 10px rgba(74, 222, 128, 0.6);
+}
+/* Ribbed Imperial Plasma Containment Coil */
 body.theme-warhammer .fader-rail {
-  border-radius: 2px;
-  border: 1px solid rgba(217, 164, 65, 0.45);
+  width: 26px;
+  border-radius: 3px;
+  border: 2px solid #b88b4a;
+  background: linear-gradient(90deg, #0b0908 0%, #1d1714 50%, #0b0908 100%);
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.95);
 }
 body.theme-warhammer .fader-fill {
+  left: 2px;
+  right: 2px;
+  top: 2px;
+  bottom: 2px;
   border-radius: 1px;
-  background: linear-gradient(0deg, #4ade80 0%, #d9a441 62%, #e03131 100%);
+  opacity: 0.96;
+  background:
+    repeating-linear-gradient(0deg, rgba(10, 8, 8, 0.75) 0px, rgba(10, 8, 8, 0.75) 3px, transparent 3px, transparent 10px),
+    linear-gradient(0deg, #22c55e 0%, #4ade80 48%, #f59e0b 76%, #ef4444 100%);
+  box-shadow: 0 0 12px rgba(74, 222, 128, 0.55);
 }
+/* Heavy Riveted Brass & Hazard Industrial Lever */
 body.theme-warhammer .fader-knob {
+  width: 56px;
+  height: 30px;
+  margin-left: -28px;
+  margin-top: -15px;
   border-radius: 2px;
-  border: 1.5px solid #d9a441;
-  background: linear-gradient(180deg, #8c6a38 0%, #3d2e1e 50%, #16110d 100%);
+  border: 2px solid #d9a441;
+  background:
+    linear-gradient(90deg, #b88b4a 0px, #b88b4a 6px, transparent 6px, transparent 50px, #b88b4a 50px),
+    linear-gradient(180deg, #574534 0%, #2a2018 52%, #120d0a 100%);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.85);
 }
 body.theme-warhammer .fader-knob::after {
-  width: 36px;
-  height: 3px;
+  width: 30px;
+  height: 5px;
   border-radius: 0;
-  background: #e03131;
+  background: #ef4444;
+  box-shadow: 0 0 8px #ef4444;
 }
 body.theme-warhammer .deck-key,
 body.theme-warhammer .mute-btn {
-  border-radius: 3px;
-  border-color: rgba(217, 164, 65, 0.36);
-  font-family: "Consolas", "Courier New", monospace;
+  border-radius: 2px;
+  border: 1.5px solid rgba(184, 139, 74, 0.52);
+  font-family: "Share Tech Mono", "Consolas", monospace;
+  background: linear-gradient(180deg, rgba(32, 22, 18, 0.85), rgba(14, 10, 9, 0.94));
 }
 
 /* Theme Pills */
