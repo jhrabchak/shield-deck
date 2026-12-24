@@ -1375,6 +1375,8 @@ STARFORGE_FILE = BASE_DIR / "starforge_save.json"
 _live_lock = threading.Lock()
 _live_cache: dict[str, Any] = {
     "iss": None, "iss_ts": 0.0, "iss_trail": [],
+    "tiangong": None, "tiangong_ts": 0.0, "tiangong_gp": None, "tiangong_gp_ts": 0.0, "tiangong_trail": [],
+    "launches": [], "launches_ts": 0.0,
     "weather": None, "weather_ts": 0.0,
     "flights": None, "flights_ts": 0.0,
     "metar": None, "metar_ts": 0.0,
@@ -1535,6 +1537,86 @@ def _haversine_nm(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     return r * 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
 
 
+def _propagate_gp_position(gp: dict[str, Any], home_lat: float, home_lon: float) -> dict[str, Any] | None:
+    """Propagate near-circular LEO station (e.g. Tiangong CSS) from CelesTrak GP JSON in pure Python."""
+    import math
+    try:
+        epoch_str = str(gp.get("EPOCH") or "")
+        if not epoch_str:
+            return None
+        epoch_dt = datetime.fromisoformat(epoch_str.replace("Z", "+00:00"))
+        if epoch_dt.tzinfo is None:
+            epoch_dt = epoch_dt.replace(tzinfo=timezone.utc)
+        now_dt = datetime.now(timezone.utc)
+        dt_days = (now_dt - epoch_dt).total_seconds() / 86400.0
+
+        inc_deg = float(gp["INCLINATION"])
+        raan_deg = float(gp["RA_OF_ASC_NODE"])
+        argp_deg = float(gp["ARG_OF_PERICENTER"])
+        ma_deg = float(gp["MEAN_ANOMALY"])
+        mm = float(gp["MEAN_MOTION"])  # rev/day
+        ecc = float(gp.get("ECCENTRICITY") or 0.0)
+
+        # Semi-major axis (km) & altitude
+        mu = 398600.4418
+        n_rad_s = mm * 2.0 * math.pi / 86400.0
+        a_km = (mu / (n_rad_s ** 2)) ** (1.0 / 3.0)
+        alt_km = max(150.0, a_km - 6371.0)
+        vel_kmh = math.sqrt(mu / a_km) * 3600.0
+
+        # J2 nodal precession (deg/day) for LEO accuracy
+        re = 6378.137
+        j2 = 1.08262668e-3
+        inc_rad = math.radians(inc_deg)
+        raan_dot = -1.5 * n_rad_s * j2 * ((re / a_km) ** 2) * math.cos(inc_rad) * (180.0 / math.pi) * 86400.0
+        argp_dot = 0.75 * n_rad_s * j2 * ((re / a_km) ** 2) * (5.0 * (math.cos(inc_rad) ** 2) - 1.0) * (180.0 / math.pi) * 86400.0
+
+        M = math.radians((ma_deg + mm * 360.0 * dt_days) % 360.0)
+        E = M + ecc * math.sin(M)
+        nu = E + ecc * math.sin(E)
+        u = nu + math.radians((argp_deg + argp_dot * dt_days) % 360.0)
+        raan = math.radians((raan_deg + raan_dot * dt_days) % 360.0)
+
+        # ECI unit vector
+        x_eci = math.cos(raan) * math.cos(u) - math.sin(raan) * math.sin(u) * math.cos(inc_rad)
+        y_eci = math.sin(raan) * math.cos(u) + math.cos(raan) * math.sin(u) * math.cos(inc_rad)
+        z_eci = math.sin(u) * math.sin(inc_rad)
+
+        # GMST (radians)
+        j2000 = datetime(2000, 1, 1, 12, 0, 0, tzinfo=timezone.utc)
+        d_j2000 = (now_dt - j2000).total_seconds() / 86400.0
+        gmst_deg = (280.46061837 + 360.98564736629 * d_j2000) % 360.0
+        gmst = math.radians(gmst_deg)
+
+        lat = math.degrees(math.asin(max(-1.0, min(1.0, z_eci))))
+        lon = (math.degrees(math.atan2(y_eci, x_eci) - gmst) + 540.0) % 360.0 - 180.0
+        return {
+            "name": "TIANGONG (CSS)",
+            "lat": round(lat, 3),
+            "lon": round(lon, 3),
+            "alt_km": round(alt_km, 1),
+            "vel_kmh": int(round(vel_kmh)),
+            "inc": round(inc_deg, 1),
+            "dist_nm": int(round(_haversine_nm(home_lat, home_lon, lat, lon))),
+        }
+    except Exception:
+        return None
+
+
+def _classify_launch_target(name: str, mission_name: str, mission_desc: str, orbit_abbrev: str) -> tuple[str, str]:
+    blob = f"{name} {mission_name} {mission_desc}".lower()
+    orb = orbit_abbrev.upper()
+    if orb == "ISS" or any(k in blob for k in ("international space station", " iss", "iss ", "crs-", "crew-", "soyuz ms", "progress ms", "cygnus", "starliner", "axiom", "htv-x", "dream chaser")):
+        if any(k in blob for k in ("return", "splashdown", "undock", "deorbit")):
+            return "ISS", "FROM ISS"
+        return "ISS", "TO ISS"
+    if any(k in blob for k in ("tiangong", "shenzhou", "tianzhou", "css ", "chinese space station")):
+        if any(k in blob for k in ("return", "landing", "undock")):
+            return "TIANGONG", "FROM CSS"
+        return "TIANGONG", "TO CSS"
+    return "", orb or "LEO"
+
+
 def _refresh_live_desk() -> dict[str, Any]:
     cfg = load_deck_config()
     lat = float(cfg.get("desk_lat", 42.3601))
@@ -1544,6 +1626,9 @@ def _refresh_live_desk() -> dict[str, Any]:
 
     with _live_lock:
         need_iss = (now - _live_cache["iss_ts"]) > 10.0
+        need_tg_gp = (_live_cache["tiangong_gp"] is None and (now - _live_cache["tiangong_gp_ts"]) > 120.0) or ((now - _live_cache["tiangong_gp_ts"]) > 21600.0)
+        need_tg_pos = (now - _live_cache["tiangong_ts"]) > 8.0
+        need_launches = (now - _live_cache["launches_ts"]) > 900.0
         need_weather = (now - _live_cache["weather_ts"]) > 600.0
         need_flights = (now - _live_cache["flights_ts"]) > 15.0
         need_metar = (now - _live_cache["metar_ts"]) > 600.0
@@ -1571,6 +1656,93 @@ def _refresh_live_desk() -> dict[str, Any]:
         except Exception:
             with _live_lock:
                 _live_cache["iss_ts"] = now - 5.0
+
+    if need_tg_gp:
+        try:
+            gp_list = _fetch_json_url("https://celestrak.org/NORAD/elements/gp.php?CATNR=48274&FORMAT=JSON", timeout=4.0)
+            if isinstance(gp_list, list) and gp_list:
+                with _live_lock:
+                    _live_cache["tiangong_gp"] = gp_list[0]
+                    _live_cache["tiangong_gp_ts"] = now
+        except Exception:
+            with _live_lock:
+                _live_cache["tiangong_gp_ts"] = now - 60.0
+
+    if need_tg_pos:
+        with _live_lock:
+            gp_cur = _live_cache["tiangong_gp"]
+        if gp_cur:
+            tg_obj = _propagate_gp_position(gp_cur, lat, lon)
+            if tg_obj:
+                with _live_lock:
+                    ttrail = _live_cache["tiangong_trail"]
+                    if not ttrail or abs(ttrail[-1][0] - tg_obj["lat"]) + abs(ttrail[-1][1] - tg_obj["lon"]) > 0.2:
+                        ttrail.append([round(tg_obj["lat"], 2), round(tg_obj["lon"], 2)])
+                        if len(ttrail) > 50:
+                            del ttrail[:-50]
+                    _live_cache["tiangong"] = tg_obj
+                    _live_cache["tiangong_ts"] = now
+
+    if need_launches:
+        try:
+            ldata = _fetch_json_url("https://ll.thespacedevs.com/2.2.0/launch/upcoming/?limit=12&mode=detailed", timeout=5.0)
+            results = ldata.get("results", []) if isinstance(ldata, dict) else []
+            parsed_l: list[dict[str, Any]] = []
+            now_utc = datetime.now(timezone.utc)
+            for item in results:
+                if not isinstance(item, dict):
+                    continue
+                pad = item.get("pad") or {}
+                plat_raw = pad.get("latitude")
+                plon_raw = pad.get("longitude")
+                if plat_raw is None or plon_raw is None:
+                    continue
+                try:
+                    plat_f, plon_f = float(plat_raw), float(plon_raw)
+                except Exception:
+                    continue
+                net_str = str(item.get("net") or "")
+                t_minus_s = None
+                try:
+                    net_dt = datetime.fromisoformat(net_str.replace("Z", "+00:00"))
+                    t_minus_s = int(round((net_dt - now_utc).total_seconds()))
+                except Exception:
+                    pass
+                status_obj = item.get("status") or {}
+                st_abbrev = str(status_obj.get("abbrev") or "TBD").upper()
+                mission = item.get("mission") or {}
+                m_name = str(mission.get("name") or "")
+                m_desc = str(mission.get("description") or "")[:240]
+                orbit_abbrev = str((mission.get("orbit") or {}).get("abbrev") or "")
+                rocket_name = str(((item.get("rocket") or {}).get("configuration") or {}).get("name") or "")
+                full_name = str(item.get("name") or m_name or rocket_name)
+                target_st, direction = _classify_launch_target(full_name, m_name, m_desc, orbit_abbrev)
+                loc_name = str((pad.get("location") or {}).get("name") or pad.get("name") or "")
+                parsed_l.append({
+                    "id": str(item.get("id") or "")[:36],
+                    "name": full_name[:42],
+                    "rocket": rocket_name[:24],
+                    "mission": (m_name or full_name)[:32],
+                    "status": st_abbrev,
+                    "in_flight": st_abbrev in ("IN FLIGHT", "IN_FLIGHT"),
+                    "net": net_str,
+                    "t_minus_s": t_minus_s,
+                    "pad": str(pad.get("name") or "")[:26],
+                    "location": loc_name[:30],
+                    "lat": round(plat_f, 3),
+                    "lon": round(plon_f, 3),
+                    "orbit": orbit_abbrev or "LEO",
+                    "target_station": target_st,
+                    "direction": direction,
+                })
+            # Put active/in-flight and ISS/Tiangong missions first, then soonest launches
+            parsed_l.sort(key=lambda x: (0 if x["in_flight"] else (1 if x["target_station"] else 2), x["t_minus_s"] if x["t_minus_s"] is not None else 99999999))
+            with _live_lock:
+                _live_cache["launches"] = parsed_l[:10]
+                _live_cache["launches_ts"] = now
+        except Exception:
+            with _live_lock:
+                _live_cache["launches_ts"] = now - 720.0
 
     if need_weather:
         try:
@@ -1781,6 +1953,9 @@ def _refresh_live_desk() -> dict[str, Any]:
             "home": {"lat": lat, "lon": lon, "city": city},
             "iss": _live_cache["iss"],
             "iss_trail": list(_live_cache["iss_trail"]),
+            "tiangong": _live_cache["tiangong"],
+            "tiangong_trail": list(_live_cache["tiangong_trail"]),
+            "launches": list(_live_cache["launches"]),
             "weather": _live_cache["weather"],
             "flights": _live_cache["flights"],
             "metar": _live_cache["metar"],

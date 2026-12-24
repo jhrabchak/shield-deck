@@ -42,7 +42,7 @@ def main():
     except urllib.error.HTTPError as exc:
         assert exc.code == 403, f"Expected 403 for foreign origin, got {exc.code}"
     live = json.loads(_get("/api/live_desk").decode("utf-8"))
-    assert "iss" in live and "weather" in live and "flights" in live, f"Bad live_desk: {live.keys()}"
+    assert "iss" in live and "tiangong" in live and "launches" in live and "weather" in live and "flights" in live, f"Bad live_desk: {live.keys()}"
     assert "metar" in live and "mbta" in live, f"Missing metar/mbta: {live.keys()}"
     if live.get("flights") and live["flights"].get("aircraft"):
         ac0 = live["flights"]["aircraft"][0]

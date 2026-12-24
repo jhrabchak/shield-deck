@@ -43,6 +43,9 @@
     home: { lat: 42.3601, lon: -71.0589, city: "BOSTON" },
     iss: null,
     iss_trail: [],
+    tiangong: null,
+    tiangong_trail: [],
+    launches: [],
     weather: null,
     flights: null,
     metar: null,
@@ -320,12 +323,98 @@
     return { lat: decl, lon: subLon };
   }
 
+  var earthLayers = { iss: true, tiangong: true, launches: true, issOnly: false };
+  try {
+    var savedEL = localStorage.getItem("shield_earth_layers");
+    if (savedEL) {
+      var parsedEL = JSON.parse(savedEL);
+      if (typeof parsedEL.iss === "boolean") earthLayers.iss = parsedEL.iss;
+      if (typeof parsedEL.tiangong === "boolean") earthLayers.tiangong = parsedEL.tiangong;
+      if (typeof parsedEL.launches === "boolean") earthLayers.launches = parsedEL.launches;
+      if (typeof parsedEL.issOnly === "boolean") earthLayers.issOnly = parsedEL.issOnly;
+    }
+  } catch (e) {}
+  var earthHits = [];
+  var earthSelectedLaunchId = "";
+
+  function saveEarthLayers() {
+    try { localStorage.setItem("shield_earth_layers", JSON.stringify(earthLayers)); } catch (e) {}
+  }
+
+  function fmtTMinus(sec, inFlight) {
+    if (inFlight) return "IN FLIGHT";
+    if (sec == null) return "TBD";
+    var abs = Math.abs(Math.round(sec));
+    var sign = sec < 0 ? "T+" : "T-";
+    var d = Math.floor(abs / 86400);
+    var h = Math.floor((abs % 86400) / 3600);
+    var m = Math.floor((abs % 3600) / 60);
+    if (d > 0) return sign + d + "d " + h + "h";
+    if (h > 0) return sign + h + "h " + (m < 10 ? "0" : "") + m + "m";
+    return sign + m + "m";
+  }
+
+  function drawStationOrbit(c, projX, projY, st, trail, incDeg, col, dashCol, label, t) {
+    var phase0 = Math.asin(Math.max(-0.99, Math.min(0.99, st.lat / incDeg)));
+    c.strokeStyle = dashCol; c.lineWidth = 1.4; c.setLineDash([5, 5]);
+    c.beginPath();
+    var prevLon = null;
+    for (var step = -40; step <= 80; step += 2) {
+      var plon = st.lon + step * 3;
+      while (plon > 180) plon -= 360;
+      while (plon < -180) plon += 360;
+      var plat = incDeg * Math.sin(phase0 + step * 0.052);
+      var px2 = projX(plon), py2 = projY(plat);
+      if (prevLon === null || Math.abs(plon - prevLon) > 40) c.moveTo(px2, py2); else c.lineTo(px2, py2);
+      prevLon = plon;
+    }
+    c.stroke(); c.setLineDash([]);
+
+    if (trail && trail.length > 1) {
+      c.strokeStyle = col; c.lineWidth = 2.2; c.beginPath();
+      for (var ti = 0; ti < trail.length; ti++) {
+        var tx = projX(trail[ti][1]), ty = projY(trail[ti][0]);
+        if (ti === 0 || Math.abs(trail[ti][1] - trail[ti - 1][1]) > 40) c.moveTo(tx, ty); else c.lineTo(tx, ty);
+      }
+      c.stroke();
+    }
+    var ix = projX(st.lon), iy = projY(st.lat);
+    c.strokeStyle = col; c.lineWidth = 1.8;
+    c.beginPath(); c.arc(ix, iy, 9 + ((t * 0.022) % 16), 0, Math.PI * 2); c.stroke();
+    c.fillStyle = "#fff"; c.fillRect(ix - 5, iy - 1.5, 10, 3);
+    c.fillStyle = col; c.fillRect(ix - 1.5, iy - 5, 3, 10);
+    c.font = "800 10.5px Consolas, monospace"; c.textAlign = "left";
+    c.fillText(label, ix + 12, iy + 4);
+  }
+
   registerScene({
     id: "earth",
     order: 30,
     tab: "03 EARTH+ISS",
+    onTap: function (x, y) {
+      for (var i = 0; i < earthHits.length; i++) {
+        var h = earthHits[i];
+        if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) {
+          if (h.kind === "toggle") {
+            earthLayers[h.key] = !earthLayers[h.key];
+            saveEarthLayers();
+            return;
+          }
+          if (h.kind === "launch") {
+            earthSelectedLaunchId = (earthSelectedLaunchId === h.id) ? "" : h.id;
+            return;
+          }
+          if (h.kind === "clear_launch") {
+            earthSelectedLaunchId = "";
+            return;
+          }
+        }
+      }
+      earthSelectedLaunchId = "";
+    },
     tick: function (c, w, h, t) {
       var p = pal();
+      earthHits = [];
       c.fillStyle = "#040812"; c.fillRect(0, 0, w, h);
       var mapX = 24, mapY = 14, mapW = w - 48, mapH = h - 94;
       function projX(lon) { return mapX + ((lon + 180) / 360) * mapW; }
@@ -383,57 +472,156 @@
       }
 
       var iss = world.iss;
-      if (iss) {
-        var inc = 51.6, phase0 = Math.asin(Math.max(-0.99, Math.min(0.99, iss.lat / inc)));
-        c.strokeStyle = "rgba(0, 240, 255, 0.32)"; c.lineWidth = 1.4; c.setLineDash([5, 5]);
-        c.beginPath();
-        var prevLon = null;
-        for (var step = -40; step <= 80; step += 2) {
-          var plon = iss.lon + step * 3;
-          while (plon > 180) plon -= 360;
-          while (plon < -180) plon += 360;
-          var plat = inc * Math.sin(phase0 + step * 0.052);
-          var px2 = projX(plon), py2 = projY(plat);
-          if (prevLon === null || Math.abs(plon - prevLon) > 40) c.moveTo(px2, py2); else c.lineTo(px2, py2);
-          prevLon = plon;
-        }
-        c.stroke(); c.setLineDash([]);
+      var tg = world.tiangong;
+      if (earthLayers.iss && iss) {
+        drawStationOrbit(c, projX, projY, iss, world.iss_trail, 51.6, "#00f0ff", "rgba(0, 240, 255, 0.32)", "ISS LIVE", t);
+      }
+      if (earthLayers.tiangong && tg) {
+        drawStationOrbit(c, projX, projY, tg, world.tiangong_trail, tg.inc || 41.5, "#f59e0b", "rgba(245, 158, 11, 0.34)", "TIANGONG (CSS)", t);
+      }
 
-        var tr = world.iss_trail || [];
-        if (tr.length > 1) {
-          c.strokeStyle = "#00f0ff"; c.lineWidth = 2.2; c.beginPath();
-          for (var ti = 0; ti < tr.length; ti++) {
-            var tx = projX(tr[ti][1]), ty = projY(tr[ti][0]);
-            if (ti === 0 || Math.abs(tr[ti][1] - tr[ti - 1][1]) > 40) c.moveTo(tx, ty); else c.lineTo(tx, ty);
-          }
-          c.stroke();
+      // Active & Upcoming Rocket Launches + ISS / Tiangong Rendezvous Trajectories
+      var allLaunches = world.launches || [];
+      var visibleLaunches = [];
+      if (earthLayers.launches) {
+        for (var li = 0; li < allLaunches.length; li++) {
+          var ln = allLaunches[li];
+          if (earthLayers.issOnly && !ln.target_station) continue;
+          visibleLaunches.push(ln);
         }
-        var ix = projX(iss.lon), iy = projY(iss.lat);
-        c.strokeStyle = "#00f0ff"; c.lineWidth = 1.8;
-        c.beginPath(); c.arc(ix, iy, 9 + ((t * 0.022) % 16), 0, Math.PI * 2); c.stroke();
-        c.fillStyle = "#fff"; c.fillRect(ix - 5, iy - 1.5, 10, 3);
-        c.fillStyle = "#00f0ff"; c.fillRect(ix - 1.5, iy - 5, 3, 10);
-        c.font = "800 11px Consolas, monospace"; c.textAlign = "left";
-        c.fillText("ISS LIVE", ix + 13, iy + 4);
+      }
+      var selectedLaunch = null;
+      for (var vl = 0; vl < visibleLaunches.length; vl++) {
+        var lv = visibleLaunches[vl];
+        if (lv.id === earthSelectedLaunchId) selectedLaunch = lv;
+        var lx2 = projX(lv.lon), ly2 = projY(lv.lat);
+        var isStationMission = !!lv.target_station;
+        var lCol = lv.in_flight ? "#ff3b5c" : (lv.target_station === "ISS" ? "#4ade80" : (lv.target_station === "TIANGONG" ? "#fbbf24" : "#c084fc"));
+
+        // Draw animated rendezvous trajectory arc to target station (ISS or Tiangong)!
+        var targetObj = (lv.target_station === "ISS" && earthLayers.iss && iss) ? iss
+          : ((lv.target_station === "TIANGONG" && earthLayers.tiangong && tg) ? tg : null);
+        if (targetObj) {
+          var tx2 = projX(targetObj.lon), ty2 = projY(targetObj.lat);
+          var midX = (lx2 + tx2) * 0.5;
+          var midY = Math.min(ly2, ty2) - 46;
+          c.strokeStyle = lv.in_flight ? "rgba(255, 59, 92, 0.78)" : "rgba(74, 222, 128, 0.55)";
+          c.lineWidth = lv.in_flight ? 2.2 : 1.5;
+          c.setLineDash([4, 4]);
+          c.beginPath();
+          c.moveTo(lx2, ly2);
+          c.quadraticCurveTo(midX, midY, tx2, ty2);
+          c.stroke();
+          c.setLineDash([]);
+
+          // Animated rocket dot moving along the quadratic rendezvous arc
+          var frac = ((t * (lv.in_flight ? 0.00045 : 0.00022)) + vl * 0.27) % 1;
+          if (lv.direction && lv.direction.indexOf("FROM") === 0) frac = 1.0 - frac;
+          var inv = 1.0 - frac;
+          var rx2 = inv * inv * lx2 + 2 * inv * frac * midX + frac * frac * tx2;
+          var ry2 = inv * inv * ly2 + 2 * inv * frac * midY + frac * frac * ty2;
+          c.fillStyle = "#ffffff";
+          c.beginPath(); c.arc(rx2, ry2, 3.2, 0, Math.PI * 2); c.fill();
+          c.strokeStyle = lCol; c.lineWidth = 1.5;
+          c.beginPath(); c.arc(rx2, ry2, 6, 0, Math.PI * 2); c.stroke();
+        }
+
+        // Launch pad triangle marker
+        c.fillStyle = lCol;
+        c.beginPath();
+        c.moveTo(lx2, ly2 - 6);
+        c.lineTo(lx2 + 5, ly2 + 4);
+        c.lineTo(lx2 - 5, ly2 + 4);
+        c.closePath();
+        c.fill();
+        if (lv.in_flight || lv.id === earthSelectedLaunchId) {
+          c.strokeStyle = lCol; c.lineWidth = 1.6;
+          c.beginPath(); c.arc(lx2, ly2, 8 + ((t * 0.025) % 10), 0, Math.PI * 2); c.stroke();
+        }
+        if (isStationMission || vl < 3 || lv.id === earthSelectedLaunchId) {
+          c.fillStyle = lCol;
+          c.font = "800 9.5px Consolas, monospace";
+          c.textAlign = "left";
+          var tag = (lv.target_station ? (lv.direction + " · ") : "") + fmtTMinus(lv.t_minus_s, lv.in_flight);
+          c.fillText(tag, lx2 + 8, ly2 + 3);
+        }
+        earthHits.push({ kind: "launch", id: lv.id, x: lx2 - 14, y: ly2 - 14, w: 28, h: 28 });
+      }
+
+      // Interactive Top-Right Layer Toggle Pills inside Map
+      var pills = [
+        { key: "iss", lbl: "ISS", on: earthLayers.iss, col: "#00f0ff" },
+        { key: "tiangong", lbl: "TIANGONG", on: earthLayers.tiangong, col: "#f59e0b" },
+        { key: "launches", lbl: "LAUNCHES (" + visibleLaunches.length + ")", on: earthLayers.launches, col: "#4ade80" },
+        { key: "issOnly", lbl: "STATION ONLY", on: earthLayers.issOnly, col: "#c084fc" }
+      ];
+      var pxCursor = mapX + mapW - 10;
+      c.font = "800 9.5px Consolas, monospace";
+      for (var pi = pills.length - 1; pi >= 0; pi--) {
+        var pl = pills[pi];
+        var pw = Math.ceil(c.measureText(pl.lbl).width) + 18;
+        pxCursor -= pw;
+        var pyPill = mapY + 8;
+        c.fillStyle = pl.on ? "rgba(10, 18, 32, 0.88)" : "rgba(8, 12, 20, 0.62)";
+        c.fillRect(pxCursor, pyPill, pw, 22);
+        c.strokeStyle = pl.on ? pl.col : "rgba(255,255,255,0.18)";
+        c.lineWidth = pl.on ? 1.4 : 1;
+        c.strokeRect(pxCursor, pyPill, pw, 22);
+        c.fillStyle = pl.on ? pl.col : "rgba(255,255,255,0.42)";
+        c.textAlign = "center";
+        c.fillText(pl.lbl, pxCursor + pw * 0.5, pyPill + 14.5);
+        earthHits.push({ kind: "toggle", key: pl.key, x: pxCursor, y: pyPill, w: pw, h: 22 });
+        pxCursor -= 6;
       }
 
       c.strokeStyle = p.a1; c.lineWidth = 1.2; c.strokeRect(mapX, mapY, mapW, mapH);
       var barY = mapY + mapH + 12, barH = 56;
       c.fillStyle = "rgba(12, 18, 30, 0.88)"; c.fillRect(mapX, barY, mapW, barH);
       c.strokeStyle = "rgba(255,255,255,0.12)"; c.strokeRect(mapX, barY, mapW, barH);
-      var stats = iss ? [
-        ["ISS POSITION", iss.lat.toFixed(2) + "°, " + iss.lon.toFixed(2) + "°"],
-        ["ALTITUDE", iss.alt_km + " KM"],
-        ["VELOCITY", iss.vel_kmh.toLocaleString() + " KM/H"],
-        ["ILLUMINATION", iss.vis],
-        ["DIST FROM " + (world.home.city || "BOSTON"), iss.dist_nm.toLocaleString() + " NM"]
-      ] : [["ISS TELEMETRY", "ACQUIRING ORBITAL LINK..."]];
+
+      var stats = [];
+      if (selectedLaunch) {
+        stats = [
+          ["SELECTED LAUNCH (" + selectedLaunch.status + ")", selectedLaunch.mission.slice(0, 22), "#4ade80"],
+          ["ROCKET", (selectedLaunch.rocket || "--").slice(0, 18), p.txt],
+          ["TARGET", selectedLaunch.direction || selectedLaunch.orbit, selectedLaunch.target_station ? "#00f0ff" : p.txt],
+          ["COUNTDOWN", fmtTMinus(selectedLaunch.t_minus_s, selectedLaunch.in_flight), selectedLaunch.in_flight ? "#ff3b5c" : "#fbbf24"],
+          ["LAUNCH PAD", (selectedLaunch.location || selectedLaunch.pad || "--").slice(0, 20), p.txt]
+        ];
+        earthHits.push({ kind: "clear_launch", x: mapX, y: barY, w: mapW, h: barH });
+      } else {
+        var nextMission = null;
+        for (var nm = 0; nm < allLaunches.length; nm++) {
+          if (allLaunches[nm].target_station) { nextMission = allLaunches[nm]; break; }
+        }
+        if (!nextMission && allLaunches.length) nextMission = allLaunches[0];
+        if (earthLayers.iss && iss) {
+          stats.push(["ISS (" + iss.alt_km + " KM)", iss.lat.toFixed(1) + "°, " + iss.lon.toFixed(1) + "°", "#00f0ff"]);
+        }
+        if (earthLayers.tiangong && tg) {
+          stats.push(["TIANGONG (" + tg.alt_km + " KM)", tg.lat.toFixed(1) + "°, " + tg.lon.toFixed(1) + "°", "#f59e0b"]);
+        }
+        if (iss) {
+          stats.push(["ISS DIST (" + (world.home.city || "BOSTON") + ")", iss.dist_nm.toLocaleString() + " NM", p.txt]);
+        }
+        if (nextMission) {
+          stats.push([
+            nextMission.target_station ? ("NEXT " + nextMission.direction) : "NEXT LAUNCH",
+            nextMission.mission.slice(0, 16) + " · " + fmtTMinus(nextMission.t_minus_s, nextMission.in_flight),
+            nextMission.in_flight ? "#ff3b5c" : "#4ade80"
+          ]);
+        }
+        if (!stats.length) {
+          stats.push(["ORBITAL TRACKER", "ACQUIRING ISS / TIANGONG / LAUNCH FEEDS...", "#00f0ff"]);
+        }
+      }
+
       var colW = mapW / stats.length;
       c.textAlign = "left";
       for (var s = 0; s < stats.length; s++) {
-        var sx2 = mapX + 16 + s * colW;
+        var sx2 = mapX + 14 + s * colW;
         c.fillStyle = p.mut; c.font = "800 9.5px Segoe UI, sans-serif"; c.fillText(stats[s][0], sx2, barY + 20);
-        c.fillStyle = s === 0 ? "#00f0ff" : p.txt; c.font = "700 16px Consolas, monospace"; c.fillText(stats[s][1], sx2, barY + 42);
+        c.fillStyle = stats[s][2] || p.txt; c.font = "700 14.5px Consolas, monospace"; c.fillText(stats[s][1], sx2, barY + 42);
       }
     }
   });
