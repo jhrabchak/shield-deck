@@ -23,9 +23,11 @@ After 2.5 minutes of inactivity (or on-demand via **`IDLE SHOW`**), Shield Deck 
 | ![Starforge RTS Space Empire](docs/scene_starforge.png) | ![Desk Dungeon Roguelike Crawler](docs/scene_dungeon.png) |
 | Autonomous mining barges, patrol corvettes, orbital turrets, pirate waves, tap-to-rally & orbital strikes, and 5 visual Civ Tech Eras. | Dynamic Realms unlocked from your local Steam library, Diablo-style loot beams, Bosses every 5 floors with Slay-the-Spire 3-card Relic drafts, and Discord Party companions. |
 
-| `02 TELEMETRY` — Flight Deck & WASAPI Oscilloscope | `03 EARTH + ISS` — Live Day/Night & Orbital Track | `04 COMMAND` — Live Weather & 25 nm Flight Radar |
+| `02 TELEMETRY` — Flight Deck & WASAPI Oscilloscope | `03 EARTH + ISS` — Live Day/Night, ISS, Tiangong & Launches | `04 COMMAND` — Live Weather & 25 nm Flight Radar |
 | :---: | :---: | :---: |
 | ![Flight Deck Telemetry](docs/scene_telemetry.png) | ![Live Earth and ISS Orbit](docs/scene_earth_iss.png) | ![Calm Command Weather and Flight Radar](docs/scene_command.png) |
+
+Also includes **`06 AI / GPU`**, a modular local AI & GPU telemetry scene monitoring live `nvidia-smi` metrics (temp, load, power/limit, VRAM, fan, clocks, compute apps) alongside local **Ollama**, **llama.cpp**, **Sheldon**, and active AI/coding agents. The **`03 EARTH + ISS`** map also supports toggleable layers for the **Chinese Space Station (Tiangong / CSS)** and **active/upcoming rocket launches** with animated rendezvous arcs for ISS- and Tiangong-bound missions.
 
 ### Life-Linked RPG Engine (`life_rpg.py`)
 Both **Starforge** and **Desk Dungeon** react automatically to real-time signals from your PC and environment (stored privately in gitignored `saves/`):
@@ -38,6 +40,8 @@ Both **Starforge** and **Desk Dungeon** react automatically to real-time signals
 - **Crash-Proof Isolated WASAPI Engine (`audio_worker.py`):** Single-threaded COM subprocess (`pycaw`) with logarithmic studio fader curves, sticky active-game detection (demoting launchers like Steam/Battle.net), and live peak VU meters for **Master**, **Discord**, **Game**, **Media**, and **Mic**.
 - **2-Bank Stream Deck (`B1 | B2`) + Discord Mic Bridge:** Non-activating window switching, push-to-voice automation, live camera snapshots, and a low-latency `sounddevice` bridge summing audio interface channels into VB-Cable so you can mute Discord independently of Windows.
 - **Video Deck Mode:** Native 60 fps YouTube clipboard playback or GDI window capture (`CROP: YT` / `WIDE` / `CLEAN` / `FULL`) beside compact volume sliders.
+- **Auto-Switching Game Themes:** Dedicated skins for **World of Warcraft** (Elvish script clock & glowing mana-vial sliders), **Overwatch** (slanted HUD clock & segmented shield/armor bars), and **Warhammer 40K** (Auspex CRT clock & ribbed plasma-coil sliders) alongside Nixie, Ghibli, and Cyberpunk — automatically triggered by the active game or foreground process.
+- **Context-Aware Stream Deck Banks & Visual Button Editor (`/buttons`):** Swipeable `B1 / B2 / B3` banks with an **`AUTO`** toggle that switches pages based on the active app/game (`bank_rules`), plus a drag-and-drop web editor at `/buttons` to customize buttons, macros, icons, bank rules, and game-theme mappings with live tablet reload.
 - **Soundboard Web Manager (`/sounds`):** Drag-and-drop `.mp3 / .wav / .ogg / .m4a` clips from your desktop browser — auto-converts via `ffmpeg`, assigns to a pad, and live-reloads connected tablets.
 
 ## Quick Start (Windows 10/11)

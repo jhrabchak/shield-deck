@@ -25,12 +25,14 @@ shield_deck/
 └── static/
     ├── index.html             # Unified Mixer + 4x4 SFX + Video Deck + Modular Living Desk Console shell
     ├── deck.css               # 3 theme palettes + GPU-accelerated faders + shared Game HUD styles
-    ├── deck.js                # Multi-touch faders, Stream Deck, SFX board, auto game-theming, WS sync
+    ├── deck.js                # Multi-touch faders, context-aware Stream Deck, SFX board, auto game-theming, WS sync
+    ├── buttons.html           # Browser Visual Stream Deck Button, Bank-Rule & Theme Editor (/buttons)
     ├── sounds.html            # Browser Soundboard Upload & Routing Manager (/sounds)
     ├── live_idle.js           # Modular Scene Registry Host (window.LiveIdle.registerScene) + Scenes 02/03/04
-    ├── assets/                # 1920x1200 theme backdrops
+    ├── assets/                # 1920x1200 theme backdrops (nixie, ghibli, cyberpunk, wow, overwatch, warhammer)
     └── games/
         ├── starforge.js       # Scene 01: Mini-4X / RTS Space Empire
+        ├── ai_telemetry.js    # Scene 06: Local AI (Ollama/llama.cpp/Sheldon) & GPU Telemetry
         └── desk_dungeon.js    # Scene 05: Life-Linked Roguelike Auto-Crawler
 ```
 
@@ -103,7 +105,6 @@ Append one entry to `REALM_CATALOG` in `life_rpg.py` with `id`, `name`, `subtitl
 ---
 
 ## 5. Future Project Roadmap Ideas
-- **Custom Game-Specific Themes:** Dedicated generated backdrops & gauges for *World of Warcraft*, *Overwatch*, and *Warhammer 40K* triggered automatically by the active game.
 - **Starforge 2.0:** Multi-planet sector map, capturable moons, branching Civ Tech Tree choices, and Boss Dreadnought events.
 - **Desk Dungeon 2.0:** Selectable Hero Classes (Space Marine / Arcanist / Viking), equipment inventory slots (Weapon / Armor / Trinket), and Tavern upgrades.
 - **Always-On Fallback Host (24/7 Mini-PC):** Optionally mirror the read-only Living Desk scenes (Clock, Weather, Earth+ISS, Flight Radar, Starforge/Dungeon) on a low-power 24/7 home server when the gaming PC is powered off.
