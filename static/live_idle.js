@@ -550,27 +550,27 @@
 
       // Interactive Top-Right Layer Toggle Pills inside Map
       var pills = [
-        { key: "iss", lbl: "ISS", on: earthLayers.iss, col: "#00f0ff" },
-        { key: "tiangong", lbl: "TIANGONG", on: earthLayers.tiangong, col: "#f59e0b" },
-        { key: "launches", lbl: "LAUNCHES (" + visibleLaunches.length + ")", on: earthLayers.launches, col: "#4ade80" },
-        { key: "issOnly", lbl: "STATION ONLY", on: earthLayers.issOnly, col: "#c084fc" }
+        { key: "iss", lbl: (earthLayers.iss ? "● " : "○ ") + "ISS", on: earthLayers.iss, col: "#00f0ff" },
+        { key: "tiangong", lbl: (earthLayers.tiangong ? "● " : "○ ") + "TIANGONG", on: earthLayers.tiangong, col: "#f59e0b" },
+        { key: "launches", lbl: (earthLayers.launches ? "● " : "○ ") + "LAUNCHES (" + visibleLaunches.length + ")", on: earthLayers.launches, col: "#4ade80" },
+        { key: "issOnly", lbl: (earthLayers.issOnly ? "● " : "○ ") + "STATION ONLY", on: earthLayers.issOnly, col: "#c084fc" }
       ];
       var pxCursor = mapX + mapW - 10;
-      c.font = "800 9.5px Consolas, monospace";
+      c.font = "800 10px Consolas, monospace";
       for (var pi = pills.length - 1; pi >= 0; pi--) {
         var pl = pills[pi];
         var pw = Math.ceil(c.measureText(pl.lbl).width) + 18;
         pxCursor -= pw;
         var pyPill = mapY + 8;
-        c.fillStyle = pl.on ? "rgba(10, 18, 32, 0.88)" : "rgba(8, 12, 20, 0.62)";
-        c.fillRect(pxCursor, pyPill, pw, 22);
-        c.strokeStyle = pl.on ? pl.col : "rgba(255,255,255,0.18)";
-        c.lineWidth = pl.on ? 1.4 : 1;
-        c.strokeRect(pxCursor, pyPill, pw, 22);
-        c.fillStyle = pl.on ? pl.col : "rgba(255,255,255,0.42)";
+        c.fillStyle = pl.on ? "rgba(10, 20, 36, 0.92)" : "rgba(6, 10, 18, 0.72)";
+        c.fillRect(pxCursor, pyPill, pw, 26);
+        c.strokeStyle = pl.on ? pl.col : "rgba(255,255,255,0.20)";
+        c.lineWidth = pl.on ? 1.6 : 1;
+        c.strokeRect(pxCursor, pyPill, pw, 26);
+        c.fillStyle = pl.on ? pl.col : "rgba(255,255,255,0.40)";
         c.textAlign = "center";
-        c.fillText(pl.lbl, pxCursor + pw * 0.5, pyPill + 14.5);
-        earthHits.push({ kind: "toggle", key: pl.key, x: pxCursor, y: pyPill, w: pw, h: 22 });
+        c.fillText(pl.lbl, pxCursor + pw * 0.5, pyPill + 16.5);
+        earthHits.push({ kind: "toggle", key: pl.key, x: pxCursor - 2, y: pyPill - 2, w: pw + 4, h: 30 });
         pxCursor -= 6;
       }
 
@@ -1302,6 +1302,9 @@
         if (d.home) world.home = d.home;
         if (d.iss) world.iss = d.iss;
         if (d.iss_trail) world.iss_trail = d.iss_trail;
+        if (d.tiangong) world.tiangong = d.tiangong;
+        if (d.tiangong_trail) world.tiangong_trail = d.tiangong_trail;
+        if (Array.isArray(d.launches)) world.launches = d.launches;
         if (d.weather) world.weather = d.weather;
         if (d.flights) world.flights = d.flights;
         if (d.metar) world.metar = d.metar;

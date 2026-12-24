@@ -561,6 +561,180 @@ body.theme-cyberpunk .clock-sec {
   font-family: "Consolas", "Courier New", monospace;
 }
 
+/* ==================== GAME-THEME BESPOKE CLOCKS, SLIDERS & PANELS ==================== */
+
+/* --- WORLD OF WARCRAFT (Azeroth Runic Gold & Arcane) --- */
+body.theme-wow .std-clock {
+  border: 2px solid rgba(240, 180, 41, 0.72);
+  border-radius: 6px;
+  background: linear-gradient(180deg, rgba(16, 24, 48, 0.90), rgba(8, 12, 26, 0.94));
+  box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.28), 0 4px 16px rgba(0, 0, 0, 0.6);
+}
+body.theme-wow #clockTime {
+  font-family: "Georgia", "Palatino Linotype", serif;
+  color: #fde68a;
+  letter-spacing: 2px;
+  text-shadow: 0 0 12px rgba(240, 180, 41, 0.65);
+}
+body.theme-wow .clock-sec {
+  font-family: "Georgia", serif;
+  color: #38bdf8;
+}
+body.theme-wow .channel-strip,
+body.theme-wow .panel-card {
+  border: 1.5px solid rgba(240, 180, 41, 0.52);
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px rgba(240, 180, 41, 0.14);
+}
+body.theme-wow .ch-name {
+  font-family: "Georgia", "Palatino Linotype", serif;
+  color: #fde68a;
+  letter-spacing: 1.6px;
+}
+body.theme-wow .fader-rail {
+  border: 1px solid rgba(240, 180, 41, 0.42);
+  border-radius: 4px;
+}
+body.theme-wow .fader-fill {
+  background: linear-gradient(0deg, #0284c7 0%, #38bdf8 55%, #f0b429 100%);
+  border-radius: 3px;
+}
+body.theme-wow .fader-knob {
+  border-radius: 12px 12px 5px 5px;
+  border: 1.5px solid #f0b429;
+  background: linear-gradient(180deg, #f3d078 0%, #785a28 48%, #281e0e 100%);
+}
+body.theme-wow .fader-knob::after {
+  width: 28px;
+  height: 4px;
+  background: #38bdf8;
+  box-shadow: 0 0 6px #38bdf8;
+}
+body.theme-wow .deck-key,
+body.theme-wow .mute-btn {
+  border-color: rgba(240, 180, 41, 0.36);
+  border-radius: 8px;
+}
+
+/* --- OVERWATCH (Sleek White/Carbon Tactical HUD & Amber) --- */
+body.theme-overwatch .std-clock {
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  border-left: 4px solid #f99e1a;
+  border-radius: 4px;
+  background: linear-gradient(135deg, rgba(24, 34, 52, 0.90), rgba(12, 17, 28, 0.92));
+}
+body.theme-overwatch #clockTime {
+  font-family: "Segoe UI", "Roboto", sans-serif;
+  font-style: italic;
+  font-weight: 900;
+  color: #ffffff;
+  letter-spacing: 1px;
+  text-shadow: 0 0 10px rgba(249, 158, 26, 0.55);
+}
+body.theme-overwatch .clock-sec {
+  font-style: italic;
+  font-weight: 800;
+  color: #38d9ff;
+}
+body.theme-overwatch .clock-date {
+  font-style: italic;
+  color: #f99e1a;
+}
+body.theme-overwatch .channel-strip,
+body.theme-overwatch .panel-card {
+  border-radius: 5px;
+  border-top: 2px solid #f99e1a;
+}
+body.theme-overwatch .ch-name {
+  font-style: italic;
+  font-weight: 900;
+  letter-spacing: 1.2px;
+}
+body.theme-overwatch .fader-rail {
+  width: 14px;
+  border-radius: 2px;
+  border: 1px solid rgba(56, 217, 255, 0.35);
+}
+body.theme-overwatch .fader-fill {
+  border-radius: 1px;
+  background: linear-gradient(0deg, #38d9ff 0%, #f99e1a 82%, #ffffff 100%);
+}
+body.theme-overwatch .fader-knob {
+  height: 26px;
+  margin-top: -13px;
+  border-radius: 3px;
+  border: 1.5px solid #ffffff;
+  background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 46%, #475569 100%);
+}
+body.theme-overwatch .fader-knob::after {
+  width: 38px;
+  height: 4px;
+  border-radius: 1px;
+  background: #f99e1a;
+}
+body.theme-overwatch .deck-key,
+body.theme-overwatch .mute-btn {
+  border-radius: 4px;
+  font-style: italic;
+}
+
+/* --- WARHAMMER 40K (Imperial Grimdark Cogitator & Auspex) --- */
+body.theme-warhammer .std-clock {
+  border: 2px solid rgba(217, 164, 65, 0.65);
+  border-radius: 3px;
+  background: linear-gradient(180deg, rgba(22, 16, 14, 0.94), rgba(10, 8, 8, 0.96));
+  box-shadow: inset 0 0 10px rgba(74, 222, 128, 0.16);
+}
+body.theme-warhammer #clockTime {
+  font-family: "Consolas", "Courier New", monospace;
+  color: #4ade80;
+  letter-spacing: 2.5px;
+  text-shadow: 0 0 10px rgba(74, 222, 128, 0.6);
+}
+body.theme-warhammer .clock-sec {
+  font-family: "Consolas", "Courier New", monospace;
+  color: #e03131;
+}
+body.theme-warhammer .clock-date {
+  font-family: "Consolas", "Courier New", monospace;
+  color: #d9a441;
+}
+body.theme-warhammer .channel-strip,
+body.theme-warhammer .panel-card {
+  border-radius: 3px;
+  border: 1.5px solid rgba(217, 164, 65, 0.48);
+  box-shadow: inset 0 0 0 1px rgba(224, 49, 49, 0.18);
+}
+body.theme-warhammer .ch-name,
+body.theme-warhammer .ch-pct {
+  font-family: "Consolas", "Courier New", monospace;
+}
+body.theme-warhammer .fader-rail {
+  border-radius: 2px;
+  border: 1px solid rgba(217, 164, 65, 0.45);
+}
+body.theme-warhammer .fader-fill {
+  border-radius: 1px;
+  background: linear-gradient(0deg, #4ade80 0%, #d9a441 62%, #e03131 100%);
+}
+body.theme-warhammer .fader-knob {
+  border-radius: 2px;
+  border: 1.5px solid #d9a441;
+  background: linear-gradient(180deg, #8c6a38 0%, #3d2e1e 50%, #16110d 100%);
+}
+body.theme-warhammer .fader-knob::after {
+  width: 36px;
+  height: 3px;
+  border-radius: 0;
+  background: #e03131;
+}
+body.theme-warhammer .deck-key,
+body.theme-warhammer .mute-btn {
+  border-radius: 3px;
+  border-color: rgba(217, 164, 65, 0.36);
+  font-family: "Consolas", "Courier New", monospace;
+}
+
 /* Theme Pills */
 .theme-pills {
   display: flex;
