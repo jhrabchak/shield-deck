@@ -629,37 +629,31 @@ body.theme-wow .fader-ticks i.major {
   background: #f0b429;
   opacity: 0.8;
 }
-/* Glowing WoW Mana Bar Vial */
+/* Glowing WoW Mana Bar Vial (static full-height mana gradient revealed as dark cover retracts) */
 body.theme-wow .fader-rail {
   width: 28px;
   border-radius: 14px;
   border: 2px solid #d4a64a;
-  background: linear-gradient(90deg, rgba(4, 10, 26, 0.96) 0%, rgba(12, 26, 56, 0.92) 45%, rgba(4, 10, 26, 0.96) 100%);
-  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.95), 0 0 10px rgba(56, 189, 248, 0.28);
+  background: linear-gradient(0deg, #1d4ed8 0%, #0284c7 48%, #38bdf8 86%, #bae6fd 100%);
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.55), 0 0 10px rgba(56, 189, 248, 0.28);
 }
 body.theme-wow .fader-rail::after {
   content: "";
   position: absolute;
-  inset: 2px;
-  border-radius: 11px;
+  inset: 0;
+  border-radius: 12px;
   pointer-events: none;
   z-index: 1;
   background:
-    linear-gradient(90deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.04) 28%, transparent 55%, rgba(0, 0, 0, 0.25) 100%);
+    linear-gradient(90deg, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.04) 28%, transparent 55%, rgba(0, 0, 0, 0.28) 100%);
 }
 body.theme-wow .fader-fill {
-  left: 3px;
-  right: 3px;
-  top: 3px;
-  bottom: 3px;
-  border-radius: 10px;
-  opacity: 0.96;
-  background: linear-gradient(0deg, #1d4ed8 0%, #0284c7 48%, #38bdf8 86%, #e0f7ff 100%);
-  box-shadow: 0 0 14px rgba(56, 189, 248, 0.75);
+  border-radius: 12px 12px 0 0;
+  background: linear-gradient(90deg, #050b1c 0%, #0c1936 50%, #050b1c 100%);
 }
-body.theme-wow .channel-strip.is-muted .fader-fill {
+body.theme-wow .channel-strip.is-muted .fader-rail {
   background: linear-gradient(0deg, #450a0a 0%, #991b1b 70%, #ef4444 100%);
-  box-shadow: 0 0 10px rgba(239, 68, 68, 0.5);
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.45);
 }
 /* Sculpted Golden Azeroth Rune Crystal Clasp */
 body.theme-wow .fader-knob {
@@ -747,12 +741,12 @@ body.theme-overwatch .ch-pct {
   font-style: italic;
   color: #f99e1a;
 }
-/* Segmented Overwatch Health / Shield Energy Bar (fixed-height segments via unscaled ::after mask) */
+/* Segmented Overwatch Health / Shield Energy Bar (static colors + unscaled segment dividers) */
 body.theme-overwatch .fader-rail {
   width: 24px;
   border-radius: 3px;
   border: 1.5px solid rgba(255, 255, 255, 0.32);
-  background: rgba(8, 12, 20, 0.92);
+  background: linear-gradient(0deg, #38d9ff 0%, #38d9ff 42%, #ffffff 42%, #ffffff 74%, #f99e1a 74%, #f99e1a 100%);
 }
 body.theme-overwatch .fader-rail::after {
   content: "";
@@ -769,13 +763,8 @@ body.theme-overwatch .fader-rail::after {
   );
 }
 body.theme-overwatch .fader-fill {
-  left: 2px;
-  right: 2px;
-  top: 2px;
-  bottom: 2px;
-  border-radius: 1px;
-  opacity: 0.96;
-  background: linear-gradient(0deg, #38d9ff 0%, #38d9ff 42%, #ffffff 42%, #ffffff 74%, #f99e1a 74%, #f99e1a 100%);
+  border-radius: 1px 1px 0 0;
+  background: rgba(8, 12, 20, 0.95);
 }
 /* Sleek White & Amber Slanted Tactical Handle */
 body.theme-overwatch .fader-knob {
@@ -853,13 +842,13 @@ body.theme-warhammer .ch-pct {
   color: #4ade80;
   text-shadow: 0 0 10px rgba(74, 222, 128, 0.6);
 }
-/* Ribbed Imperial Plasma Containment Coil (fixed-height ribs via unscaled ::after mask) */
+/* Ribbed Imperial Plasma Containment Coil (static green->amber->crimson gradient + unscaled ribs) */
 body.theme-warhammer .fader-rail {
   width: 26px;
   border-radius: 3px;
   border: 2px solid #b88b4a;
-  background: linear-gradient(90deg, #0b0908 0%, #1d1714 50%, #0b0908 100%);
-  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.95);
+  background: linear-gradient(0deg, #22c55e 0%, #4ade80 48%, #f59e0b 76%, #ef4444 100%);
+  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.55), 0 0 10px rgba(74, 222, 128, 0.32);
 }
 body.theme-warhammer .fader-rail::after {
   content: "";
@@ -871,19 +860,13 @@ body.theme-warhammer .fader-rail::after {
     0deg,
     transparent 0px,
     transparent 9px,
-    rgba(12, 9, 8, 0.88) 9px,
-    rgba(12, 9, 8, 0.88) 12px
+    rgba(12, 9, 8, 0.90) 9px,
+    rgba(12, 9, 8, 0.90) 12px
   );
 }
 body.theme-warhammer .fader-fill {
-  left: 2px;
-  right: 2px;
-  top: 2px;
-  bottom: 2px;
-  border-radius: 1px;
-  opacity: 0.96;
-  background: linear-gradient(0deg, #22c55e 0%, #4ade80 48%, #f59e0b 76%, #ef4444 100%);
-  box-shadow: 0 0 12px rgba(74, 222, 128, 0.55);
+  border-radius: 1px 1px 0 0;
+  background: linear-gradient(90deg, #0b0908 0%, #1a1412 50%, #0b0908 100%);
 }
 /* Heavy Riveted Brass & Hazard Industrial Lever */
 body.theme-warhammer .fader-knob {
@@ -1422,33 +1405,37 @@ body.theme-warhammer .mute-btn {
   opacity: 0.55;
 }
 
-/* Recessed Fader Slot */
+/* Recessed Fader Slot (static full-height gradient revealed by top-anchored dark cover) */
 .fader-rail {
   position: relative;
   width: 18px;
   border-radius: 9px;
-  background: var(--track-bg);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: inset 0 2px 10px rgba(0,0,0,0.92);
+  background: linear-gradient(0deg, var(--accent), var(--accent2));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 2px 10px rgba(0,0,0,0.65);
+}
+
+.channel-strip.is-muted .fader-rail {
+  background: rgba(255, 59, 48, 0.45);
 }
 
 .fader-fill {
   position: absolute;
-  left: 2px;
-  right: 2px;
-  top: 2px;
-  bottom: 2px;
-  border-radius: 7px;
-  background: linear-gradient(0deg, var(--accent), var(--accent2));
-  opacity: 0.88;
-  transform-origin: bottom center;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 8px 8px 0 0;
+  background: var(--track-bg);
+  opacity: 0.96;
+  transform-origin: top center;
   transform: scaleY(0.5);
   will-change: transform;
   pointer-events: none;
 }
 
 .channel-strip.is-muted .fader-fill {
-  background: rgba(255, 59, 48, 0.45);
+  background: var(--track-bg);
 }
 
 /* Tactile Hardware Fader Cap (pure GPU translate3d) */

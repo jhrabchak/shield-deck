@@ -1610,7 +1610,7 @@
       var txt = muted ? "MUTE" : pct + "%";
       if (dom.pct) dom.pct.textContent = txt;
       if (dom.mpct) dom.mpct.textContent = txt;
-      if (dom.fill) dom.fill.style.transform = "scaleY(" + vol.toFixed(3) + ")";
+      if (dom.fill) dom.fill.style.transform = "scaleY(" + (1.0 - vol).toFixed(3) + ")";
       if (dom.knob) {
         var rh = dom.railH || 280;
         var yPx = ((1.0 - vol) * rh).toFixed(1);
